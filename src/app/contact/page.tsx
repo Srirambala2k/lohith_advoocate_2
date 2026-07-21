@@ -8,6 +8,9 @@ import { siteConfig } from "@/lib/constants/site-config";
 export const metadata: Metadata = {
   title: "Contact",
   description: `Get in touch with ${siteConfig.fullName} to discuss your legal matter.`,
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 const contactDetails = [

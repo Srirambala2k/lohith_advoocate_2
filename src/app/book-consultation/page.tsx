@@ -7,6 +7,9 @@ import { siteConfig } from "@/lib/constants/site-config";
 export const metadata: Metadata = {
   title: "Book a Consultation",
   description: `Schedule a consultation with ${siteConfig.fullName}.`,
+  alternates: {
+    canonical: "/book-consultation",
+  },
 };
 
 export default function BookConsultationPage() {
