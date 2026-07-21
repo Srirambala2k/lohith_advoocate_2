@@ -33,7 +33,7 @@ export function Testimonials() {
       <div className="mt-14 grid gap-6 md:grid-cols-3">
         {testimonials.map(({ name, caseType, quote }, index) => (
           <ScrollReveal key={name} delay={index * 0.08}>
-            <Card className="h-full ring-1 ring-navy/10">
+            <Card className="hover-glow h-full ring-1 ring-navy/10">
               <CardContent className="flex h-full flex-col">
                 <Quote className="size-6 text-gold" aria-hidden />
                 <p className="mt-4 flex-1 text-sm leading-relaxed text-charcoal/80">

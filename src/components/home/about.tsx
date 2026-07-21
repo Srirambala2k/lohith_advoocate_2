@@ -3,6 +3,7 @@ import { GraduationCap, Landmark, CalendarClock } from "lucide-react";
 import { Section } from "@/components/layout/section";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { BorderRotate } from "@/components/ui/animated-gradient-border";
+import { InstagramIcon, LinkedinIcon } from "@/components/shared/social-icons";
 import { brandGradient } from "@/lib/gradients";
 import { siteConfig } from "@/lib/constants/site-config";
 
@@ -10,6 +11,11 @@ const credentials = [
   { icon: Landmark, label: "Enrolled at", value: siteConfig.court },
   { icon: GraduationCap, label: "Education", value: siteConfig.education },
   { icon: CalendarClock, label: "Practicing since", value: siteConfig.since },
+];
+
+const socialLinks = [
+  { label: "Instagram", href: siteConfig.instagramUrl, icon: InstagramIcon },
+  { label: "LinkedIn", href: siteConfig.linkedinUrl, icon: LinkedinIcon },
 ];
 
 export function About() {
@@ -72,6 +78,21 @@ export function About() {
               </div>
             ))}
           </dl>
+
+          <div className="mt-6 flex items-center gap-4">
+            {socialLinks.map(({ label, href, icon: Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="flex size-9 items-center justify-center rounded-full bg-accent text-navy transition-colors hover:bg-navy hover:text-gold"
+              >
+                <Icon className="size-4" aria-hidden />
+              </a>
+            ))}
+          </div>
         </ScrollReveal>
       </div>
     </Section>

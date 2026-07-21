@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, Scale } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
@@ -13,6 +14,7 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 import { useScrollNavbar } from "@/hooks/use-scroll-navbar";
+import { useActiveSection } from "@/hooks/use-active-section";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { siteConfig } from "@/lib/constants/site-config";
 import { cn } from "@/lib/utils";
@@ -26,9 +28,21 @@ const navLinks = [
   { label: "Contact", href: "/contact" },
 ];
 
+const sectionIds = navLinks
+  .filter((link) => link.href.startsWith("/#"))
+  .map((link) => link.href.slice(2));
+
+function isLinkActive(href: string, pathname: string, activeSection: string | null) {
+  if (href.startsWith("/#")) {
+    return pathname === "/" && activeSection === href.slice(2);
+  }
+  return pathname === href;
+}
+
 export function Navbar() {
   const scrolledPast = useScrollNavbar();
   const pathname = usePathname();
+  const activeSection = useActiveSection(sectionIds);
 
   // Only the homepage opens on a full-bleed dark hero — everywhere else
   // the page content starts light, so the navbar should never go transparent.
@@ -50,25 +64,30 @@ export function Navbar() {
             scrolled ? "text-navy dark:text-white" : "text-white"
           )}
         >
-          <Scale className="size-5 text-gold" aria-hidden />
+          <Image src="/lo8.jpg" alt="" width={24} height={24} className="rounded-full" />
           {siteConfig.name}
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                "text-sm font-medium transition-colors",
-                scrolled
-                  ? "text-charcoal/80 hover:text-navy dark:text-white/80 dark:hover:text-white"
-                  : "text-white/85 hover:text-white"
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const isActive = isLinkActive(link.href, pathname, activeSection);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "text-sm font-medium transition-colors",
+                  isActive
+                    ? "font-semibold text-gold"
+                    : scrolled
+                      ? "text-charcoal/80 hover:text-navy dark:text-white/80 dark:hover:text-white"
+                      : "text-white/85 hover:text-white"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="hidden items-center gap-4 md:flex">
@@ -103,20 +122,26 @@ export function Navbar() {
               <SheetTitle>{siteConfig.name}</SheetTitle>
             </SheetHeader>
             <nav className="flex flex-col gap-1 px-4">
-              {navLinks.map((link) => (
-                <SheetClose
-                  key={link.href}
-                  nativeButton={false}
-                  render={
-                    <Link
-                      href={link.href}
-                      className="rounded-md px-2 py-2.5 text-sm font-medium text-foreground hover:bg-accent"
-                    />
-                  }
-                >
-                  {link.label}
-                </SheetClose>
-              ))}
+              {navLinks.map((link) => {
+                const isActive = isLinkActive(link.href, pathname, activeSection);
+                return (
+                  <SheetClose
+                    key={link.href}
+                    nativeButton={false}
+                    render={
+                      <Link
+                        href={link.href}
+                        className={cn(
+                          "rounded-md px-2 py-2.5 text-sm font-medium hover:bg-accent",
+                          isActive ? "font-semibold text-gold" : "text-foreground"
+                        )}
+                      />
+                    }
+                  >
+                    {link.label}
+                  </SheetClose>
+                );
+              })}
               <div className="flex items-center justify-between rounded-md px-2 py-2.5">
                 <span className="text-sm font-medium text-foreground">Theme</span>
                 <ThemeToggle iconClassName="text-foreground/70" />

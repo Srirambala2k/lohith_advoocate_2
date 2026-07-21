@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Check } from "lucide-react";
 import { Section } from "@/components/layout/section";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
@@ -8,13 +9,32 @@ import { brandGradient } from "@/lib/gradients";
 
 export function PracticeAreas() {
   return (
-    <Section id="practice-areas" className="bg-accent/40">
+    <Section id="practice-areas" className="relative overflow-hidden">
+      <Image
+        src="/lo6.jpg"
+        alt="Scales of justice in a courtroom"
+        fill
+        sizes="100vw"
+        className="object-cover"
+      />
+      <div aria-hidden className="absolute inset-0 bg-navy-gradient opacity-70" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
+          backgroundSize: "28px 28px",
+        }}
+      />
+
+      <div className="relative z-10">
       <ScrollReveal>
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold tracking-wide text-gold uppercase">
             Practice Areas
           </p>
-          <h2 className="mt-3 text-3xl font-semibold text-navy sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">
             Focused representation across key legal matters
           </h2>
         </div>
@@ -32,7 +52,7 @@ export function PracticeAreas() {
               gradientColors={brandGradient}
               backgroundColor="var(--card)"
             >
-              <Card className="h-full ring-0 shadow-none transition-shadow hover:shadow-gold">
+              <Card className="hover-glow h-full border border-white/40 bg-white/70 shadow-none ring-0 backdrop-blur-xl">
                 <CardHeader className="gap-3">
                   <span className="flex size-11 items-center justify-center rounded-lg bg-navy text-gold">
                     <Icon className="size-5" aria-hidden />
@@ -54,6 +74,7 @@ export function PracticeAreas() {
             </BorderRotate>
           </ScrollReveal>
         ))}
+      </div>
       </div>
     </Section>
   );

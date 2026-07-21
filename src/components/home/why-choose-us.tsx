@@ -59,7 +59,7 @@ export function WhyChooseUs() {
                   gradientColors={brandGradient}
                   backgroundColor="var(--background)"
                 >
-                  <span className="flex size-14 items-center justify-center rounded-full bg-navy-gradient text-gold shadow-gold">
+                  <span className="hover-glow flex size-14 items-center justify-center rounded-full bg-navy-gradient text-gold shadow-gold">
                     <Icon className="size-6" aria-hidden />
                   </span>
                 </BorderRotate>

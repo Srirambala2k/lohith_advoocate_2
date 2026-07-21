@@ -20,6 +20,7 @@ const heroGalleryImages = [
   { src: "/lo0.jpg", alt: "Advocate Lohith reviewing case documents with a colleague" },
   { src: "/lo1.jpg", alt: "Advocate Lohith discussing case papers with a colleague" },
   { src: "/lo3.jpg", alt: "Advocate signing a legal book beside scales of justice" },
+  { src: "/lo4.jpg", alt: "Supreme Court of India building" },
 ];
 
 export function Hero() {
@@ -27,7 +28,7 @@ export function Hero() {
     <section className="relative overflow-hidden pt-36 pb-24 text-white md:pt-44 md:pb-32">
       <InfiniteGallery
         images={heroGalleryImages}
-        visibleCount={13}
+        visibleCount={14}
         speed={0.6}
         autoPlaySpeed={0.7}
         className="pointer-events-none absolute inset-0 h-full w-full"

@@ -1,6 +1,13 @@
 import Link from "next/link";
-import { Scale, MapPin, Phone, Mail } from "lucide-react";
+import Image from "next/image";
+import { MapPin, Phone, Mail } from "lucide-react";
+import { InstagramIcon, LinkedinIcon } from "@/components/shared/social-icons";
 import { siteConfig } from "@/lib/constants/site-config";
+
+const socialLinks = [
+  { label: "Instagram", href: siteConfig.instagramUrl, icon: InstagramIcon },
+  { label: "LinkedIn", href: siteConfig.linkedinUrl, icon: LinkedinIcon },
+];
 
 const quickLinks = [
   { label: "About", href: "/#about" },
@@ -16,12 +23,26 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2 font-heading text-lg font-semibold">
-            <Scale className="size-5 text-gold" aria-hidden />
+            <Image src="/lo8.jpg" alt="" width={24} height={24} className="rounded-full" />
             {siteConfig.name}
           </div>
           <p className="mt-3 max-w-xs text-sm text-white/70">
             Junior Advocate, {siteConfig.court}. Practicing since {siteConfig.since}.
           </p>
+          <div className="mt-5 flex items-center gap-4">
+            {socialLinks.map(({ label, href, icon: Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="text-white/70 transition-colors hover:text-white"
+              >
+                <Icon className="size-5" aria-hidden />
+              </a>
+            ))}
+          </div>
         </div>
 
         <div>
@@ -64,6 +85,26 @@ export function Footer() {
               </a>
             </li>
           </ul>
+
+          <div className="relative mt-4 overflow-hidden rounded-xl ring-1 ring-white/15">
+            <iframe
+              src={siteConfig.mapsEmbedUrl}
+              className="h-40 w-full"
+              style={{ border: 0 }}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Office location map"
+            />
+            <a
+              href={siteConfig.mapsDirectionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-navy shadow-gold transition-transform hover:scale-105"
+            >
+              <MapPin className="size-3.5 text-gold" aria-hidden />
+              Get Directions
+            </a>
+          </div>
         </div>
       </div>
 

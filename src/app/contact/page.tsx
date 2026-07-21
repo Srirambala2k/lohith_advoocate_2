@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const contactDetails = [
-  { icon: MapPin, label: "Office", value: siteConfig.address.full },
+  { icon: MapPin, label: "Office", value: siteConfig.address.full, href: siteConfig.mapsDirectionsUrl },
   { icon: Phone, label: "Phone", value: siteConfig.phone, href: siteConfig.phoneHref },
   { icon: Mail, label: "Email", value: siteConfig.email, href: `mailto:${siteConfig.email}` },
   { icon: MessageCircle, label: "WhatsApp", value: "Chat with us", href: siteConfig.whatsappHref },
@@ -76,6 +76,26 @@ export default function ContactPage() {
               </Card>
             );
           })}
+
+          <div className="relative overflow-hidden rounded-2xl ring-1 ring-navy/10">
+            <iframe
+              src={siteConfig.mapsEmbedUrl}
+              className="h-64 w-full"
+              style={{ border: 0 }}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Office location map"
+            />
+            <a
+              href={siteConfig.mapsDirectionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-medium text-navy shadow-gold transition-transform hover:scale-105"
+            >
+              <MapPin className="size-4 text-gold" aria-hidden />
+              Get Directions
+            </a>
+          </div>
         </div>
       </div>
     </Section>

@@ -26,7 +26,7 @@ export default async function Image() {
             display: "flex",
             alignItems: "center",
             gap: 16,
-            color: "#c9a227",
+            color: "#e2544f",
             fontSize: 32,
             fontWeight: 600,
             letterSpacing: 2,
