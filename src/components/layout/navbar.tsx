@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/sheet";
 import { useScrollNavbar } from "@/hooks/use-scroll-navbar";
 import { useActiveSection } from "@/hooks/use-active-section";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { siteConfig } from "@/lib/constants/site-config";
 import { cn } from "@/lib/utils";
 
@@ -61,7 +60,7 @@ export function Navbar() {
           href="/"
           className={cn(
             "flex items-center gap-2 font-heading text-lg font-semibold transition-colors",
-            scrolled ? "text-navy dark:text-white" : "text-white"
+            scrolled ? "text-navy" : "text-white"
           )}
         >
           <Image src="/lo8.jpg" alt="" width={24} height={24} className="rounded-full" />
@@ -80,7 +79,7 @@ export function Navbar() {
                   isActive
                     ? "font-semibold text-gold"
                     : scrolled
-                      ? "text-charcoal/80 hover:text-navy dark:text-white/80 dark:hover:text-white"
+                      ? "text-charcoal/80 hover:text-navy"
                       : "text-white/85 hover:text-white"
                 )}
               >
@@ -91,11 +90,6 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-4 md:flex">
-          <ThemeToggle
-            iconClassName={cn(
-              scrolled ? "text-charcoal/70 dark:text-white/70" : "text-white/85"
-            )}
-          />
           <Link
             href="/book-consultation"
             className={buttonVariants({ variant: "gold" })}
@@ -142,10 +136,6 @@ export function Navbar() {
                   </SheetClose>
                 );
               })}
-              <div className="flex items-center justify-between rounded-md px-2 py-2.5">
-                <span className="text-sm font-medium text-foreground">Theme</span>
-                <ThemeToggle iconClassName="text-foreground/70" />
-              </div>
               <SheetClose
                 nativeButton={false}
                 render={
