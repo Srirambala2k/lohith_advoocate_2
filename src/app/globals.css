@@ -8,6 +8,7 @@
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-playfair);
+  --font-prata: var(--font-prata);
   --color-navy: var(--navy);
   --color-navy-700: var(--navy-700);
   --color-navy-900: var(--navy-900);
@@ -123,9 +124,9 @@
     box-shadow: 0 8px 30px -8px color-mix(in oklab, var(--gold) 35%, transparent);
   }
   .glass-nav {
-    background-color: color-mix(in oklab, #ffffff 78%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background-color: color-mix(in oklab, #ffffff 96%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid color-mix(in oklab, var(--navy) 8%, transparent);
   }
 }
@@ -200,4 +201,90 @@
 
 .animate-marquee-right {
   animation: marquee-right 24s linear infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(4vh) scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes line-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.anim-fade-in {
+  animation: fade-in 1.2s ease-out both;
+}
+
+.anim-rise-in {
+  animation: rise-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-fade-up {
+  animation: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-line {
+  transform-origin: left;
+  animation: line-grow 1.1s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+/* zoom in, zoom back out, loop — no fade, text always stays visible */
+@keyframes zoom-loop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+.anim-zoom-loop {
+  animation: zoom-loop 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-in,
+  .anim-rise-in,
+  .anim-fade-up,
+  .anim-line,
+  .anim-zoom-loop,
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
 }

@@ -4,9 +4,9 @@ const officeAddress =
 export const siteConfig = {
   name: "Advocate Lohith",
   fullName: "Advocate Lohith Raguraman",
-  title: "Advocate Lohith | Madras High Court Advocate, Chennai",
+  title: "Advocate Lohith Raguraman | Madras High Court Lawyer, Chennai",
   description:
-    "Advocate Lohith Raguraman practices at the Madras High Court, Chennai, handling criminal defense, divorce, consumer, and family law matters.",
+    "Madras High Court lawyer based in Medavakkam, Chennai — handling criminal defense, civil law, divorce, consumer, family law, and registration services.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://advocatelohith.com",
   phone: "+91 99620 01848",
   phoneHref: "tel:+919962001848",
@@ -28,6 +28,32 @@ export const siteConfig = {
   court: "Madras High Court",
   since: "2023",
   education: "LLB, SRM IST Chennai (2017–2023)",
+  // Localities spanning all of Chennai — used in local SEO copy and structured
+  // data so the site targets the whole city, not just areas near the office.
+  serviceAreas: [
+    "Medavakkam",
+    "Velachery",
+    "Pallikaranai",
+    "Sholinganallur",
+    "Adyar",
+    "Tambaram",
+    "Perungudi",
+    "T. Nagar",
+    "Mylapore",
+    "Nungambakkam",
+    "Anna Nagar",
+    "Vadapalani",
+    "Guindy",
+    "Porur",
+    "Ambattur",
+    "Perambur",
+  ],
+  // Approximate coordinates for the Medavakkam locality — swap for the exact
+  // Google Business Profile pin once the listing is created and verified.
+  geo: {
+    latitude: 12.9172,
+    longitude: 80.1929,
+  },
   mapsEmbedUrl:
     process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_URL ||
     `https://www.google.com/maps?q=${encodeURIComponent(officeAddress)}&output=embed`,

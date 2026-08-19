@@ -24,6 +24,7 @@ const navLinks = [
   { label: "Why Choose Us", href: "/#why-choose-us" },
   { label: "Process", href: "/#process" },
   { label: "Testimonials", href: "/#testimonials" },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 

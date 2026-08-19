@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { Check } from "lucide-react";
+import Link from "next/link";
+import { Check, ArrowRight } from "lucide-react";
 import { Section } from "@/components/layout/section";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
@@ -69,6 +70,13 @@ export function PracticeAreas() {
                       </li>
                     ))}
                   </ul>
+                  <Link
+                    href={`/practice-areas/${slug}`}
+                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-navy transition-colors hover:text-gold"
+                  >
+                    Learn more
+                    <ArrowRight className="size-3.5" aria-hidden />
+                  </Link>
                 </CardContent>
               </Card>
             </BorderRotate>

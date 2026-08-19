@@ -27,7 +27,12 @@ export function Footer() {
             {siteConfig.name}
           </div>
           <p className="mt-3 max-w-xs text-sm text-white/70">
-            Junior Advocate, {siteConfig.court}. Practicing since {siteConfig.since}.
+            Law office of {siteConfig.fullName} &middot; Junior Advocate,{" "}
+            {siteConfig.court}. Practicing since {siteConfig.since}.
+          </p>
+          <p className="mt-3 max-w-xs text-xs text-white/50">
+            Serving all of {siteConfig.address.city}, including{" "}
+            {siteConfig.serviceAreas.slice(0, 5).join(", ")}, and beyond.
           </p>
           <div className="mt-5 flex items-center gap-4">
             {socialLinks.map(({ label, href, icon: Icon }) => (

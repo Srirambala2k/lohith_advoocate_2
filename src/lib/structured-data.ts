@@ -1,3 +1,4 @@
+import { practiceAreas } from "@/lib/constants/practice-areas";
 import { siteConfig } from "@/lib/constants/site-config";
 
 export const attorneyStructuredData = {
@@ -17,10 +18,19 @@ export const attorneyStructuredData = {
     postalCode: siteConfig.address.postalCode,
     addressCountry: siteConfig.address.country,
   },
-  areaServed: {
-    "@type": "City",
-    name: siteConfig.address.city,
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: siteConfig.geo.latitude,
+    longitude: siteConfig.geo.longitude,
   },
+  areaServed: [
+    { "@type": "City", name: siteConfig.address.city },
+    ...siteConfig.serviceAreas.map((area) => ({
+      "@type": "Place" as const,
+      name: area,
+    })),
+  ],
+  knowsAbout: practiceAreas.map((area) => area.title),
   founder: {
     "@type": "Person",
     name: siteConfig.fullName,

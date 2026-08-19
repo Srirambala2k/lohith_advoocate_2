@@ -53,13 +53,16 @@ export function Hero() {
         </Badge>
 
         <h1 className="max-w-2xl font-heading text-4xl leading-tight font-semibold sm:text-5xl md:text-6xl">
-          Trusted legal counsel for life&rsquo;s most difficult moments
+          Trusted advocate in Chennai for criminal, civil &amp; family law
+          cases
         </h1>
 
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
-          {siteConfig.fullName} represents clients before the {siteConfig.court}
-          {" "}in criminal defense, divorce, consumer, and family law matters —
-          with clear communication and steady advocacy at every step.
+          {siteConfig.fullName}, a {siteConfig.court} lawyer, represents
+          clients across all of {siteConfig.address.city} — from{" "}
+          {siteConfig.serviceAreas[0]} to Anna Nagar — in criminal defense,
+          civil law, divorce, consumer, family law, and property registration
+          matters.
         </p>
 
         <div className="mt-10 flex flex-col gap-4 sm:flex-row">
