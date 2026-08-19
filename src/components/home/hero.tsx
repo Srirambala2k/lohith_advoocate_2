@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Phone, Scale } from "lucide-react";
+import { MessageCircle, Phone, Scale } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import InfiniteGallery from "@/components/ui/3d-gallery-photography";
@@ -66,12 +65,15 @@ export function Hero() {
         </p>
 
         <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-          <Link
-            href="/book-consultation"
-            className={cn(buttonVariants({ variant: "gold", size: "lg" }), "h-12 px-8 text-base")}
+          <a
+            href={siteConfig.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: "gold", size: "lg" }), "h-12 gap-2 px-8 text-base")}
           >
-            Book a Consultation
-          </Link>
+            <MessageCircle className="size-4" aria-hidden />
+            Book via WhatsApp
+          </a>
           <a
             href={siteConfig.phoneHref}
             className={cn(
