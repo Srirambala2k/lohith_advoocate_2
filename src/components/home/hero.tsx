@@ -1,38 +1,26 @@
 import { MessageCircle, Phone, Scale } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import InfiniteGallery from "@/components/ui/3d-gallery-photography";
 import { siteConfig } from "@/lib/constants/site-config";
 import { cn } from "@/lib/utils";
-
-const heroGalleryImages = [
-  { src: "/images/madras-high-court.jpg", alt: "Madras High Court building, Chennai" },
-  { src: "https://images.unsplash.com/photo-1589994965851-a8f479c573a9?w=1200&auto=format&fit=crop&q=80", alt: "Lady Justice statue with scales and sword" },
-  { src: "https://plus.unsplash.com/premium_photo-1695449439526-9cebdbfa1a2c?w=1200&auto=format&fit=crop&q=80", alt: "Judge's scale and law book on a table" },
-  { src: "https://images.unsplash.com/photo-1555374018-13a8994ab246?w=1200&auto=format&fit=crop&q=80", alt: "Gavel on a wooden surface" },
-  { src: "https://plus.unsplash.com/premium_photo-1698084059560-9a53de7b816b?w=1200&auto=format&fit=crop&q=80", alt: "Wooden desk with law books and a judge's scale" },
-  { src: "https://images.unsplash.com/photo-1649653084130-06638e40ca25?w=1200&auto=format&fit=crop&q=80", alt: "Statue of Lady Justice holding a scale" },
-  { src: "https://images.unsplash.com/photo-1505664194779-8beaceb93744?w=1200&auto=format&fit=crop&q=80", alt: "Law library book shelves" },
-  { src: "https://images.unsplash.com/photo-1636652966850-5ac4d02370e9?w=1200&auto=format&fit=crop&q=80", alt: "Courthouse building with columns" },
-  { src: "https://images.unsplash.com/photo-1535905557558-afc4877a26fc?w=1200&auto=format&fit=crop&q=80", alt: "Law library shelf" },
-  { src: "https://images.unsplash.com/photo-1636652968964-22026624a69a?w=1200&auto=format&fit=crop&q=80", alt: "Courthouse building with columns" },
-  { src: "/lo0.jpg", alt: "Advocate Lohith reviewing case documents with a colleague" },
-  { src: "/lo1.jpg", alt: "Advocate Lohith discussing case papers with a colleague" },
-  { src: "/lo3.jpg", alt: "Advocate signing a legal book beside scales of justice" },
-  { src: "/lo4.jpg", alt: "Supreme Court of India building" },
-];
 
 export function Hero() {
   return (
     <section className="relative overflow-hidden pt-36 pb-24 text-white md:pt-44 md:pb-32">
-      <InfiniteGallery
-        images={heroGalleryImages}
-        visibleCount={14}
-        speed={0.6}
-        autoPlaySpeed={0.7}
-        className="pointer-events-none absolute inset-0 h-full w-full"
-      />
-      <div aria-hidden className="absolute inset-0 bg-navy-gradient opacity-70" />
+      <video
+        aria-hidden
+        autoPlay
+        muted
+        loop
+        playsInline
+        poster="/images/madras-high-court.jpg"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      >
+        <source src="/video/hero-background.mp4" type="video/mp4" />
+      </video>
+      <div aria-hidden className="absolute inset-0 bg-navy-gradient opacity-15" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy/80 via-navy/40 to-transparent" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/30 via-transparent to-transparent" />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.06]"
