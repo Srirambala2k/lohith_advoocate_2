@@ -33,6 +33,7 @@ import {
   type ConsultationFormValues,
 } from "@/lib/validations/consultation";
 import { practiceAreas } from "@/lib/constants/practice-areas";
+import { siteConfig } from "@/lib/constants/site-config";
 import { submitConsultationRequest } from "@/app/book-consultation/actions";
 
 export function ConsultationForm() {
@@ -51,21 +52,37 @@ export function ConsultationForm() {
     },
   });
 
-  async function onSubmit(values: ConsultationFormValues) {
+  function onSubmit(values: ConsultationFormValues) {
     setIsSubmitting(true);
-    try {
-      const result = await submitConsultationRequest(values);
-      if (result.success) {
-        toast.success("Request received — we'll confirm your slot shortly.");
-        form.reset();
-      } else {
-        toast.error(result.error ?? "Something went wrong. Please try again.");
-      }
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
+
+    const practiceAreaLabel =
+      practiceAreas.find((area) => area.slug === values.practiceArea)?.title ??
+      values.practiceArea;
+    const message = [
+      "Hello, I would like to book a consultation.",
+      "",
+      `*Full name:* ${values.name}`,
+      `*Phone number:* ${values.phone}`,
+      `*Email address:* ${values.email}`,
+      `*City:* ${values.city}`,
+      `*Nature of matter:* ${practiceAreaLabel}`,
+      `*Preferred date:* ${format(values.preferredDate, "PPP")}`,
+      `*Additional notes:* ${values.notes?.trim() ? values.notes.trim() : "—"}`,
+    ].join("\n");
+    const whatsappUrl = `${siteConfig.whatsappHref}?text=${encodeURIComponent(message)}`;
+
+    // Open WhatsApp synchronously (still inside the click's user activation)
+    // so popup blockers don't stop it; fall back to same-tab navigation.
+    const win = window.open(whatsappUrl, "_blank");
+    if (win) win.opener = null;
+    else window.location.assign(whatsappUrl);
+
+    // Still record the request (DB / email) when those are configured.
+    submitConsultationRequest(values).catch(() => {});
+
+    toast.success("Opening WhatsApp — just tap send to share your request.");
+    form.reset();
+    setIsSubmitting(false);
   }
 
   return (

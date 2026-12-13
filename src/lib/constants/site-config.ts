@@ -12,7 +12,7 @@ export const siteConfig = {
   phoneHref: "tel:+919962001848",
   email: "lohithraghuraman@gmail.com",
   whatsappHref: "https://wa.me/919962001848",
-  whatsappNotifyNumber: "+919600072013",
+  whatsappNotifyNumber: "+919962001848",
   instagramUrl: "https://www.instagram.com/lohith_advocate/",
   linkedinUrl: "https://www.linkedin.com/in/lohith-raguraman-a84162217/",
   address: {

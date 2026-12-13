@@ -62,12 +62,15 @@ export async function submitContactForm(
 
   let officeWhatsappSent = false;
   try {
-    const result = await notifyOfficeOfEnquiry({
-      name,
-      city,
-      phone,
-      caseDetails: `${practiceAreaLabel}: ${message}`,
-    });
+    const summary = [
+      `Full name: ${name}`,
+      `Phone number: ${phone}`,
+      `Email address: ${email}`,
+      `City: ${city}`,
+      `Nature of matter: ${practiceAreaLabel}`,
+      `Message: ${message}`,
+    ].join("\n");
+    const result = await notifyOfficeOfEnquiry({ summary });
     officeWhatsappSent = result.sent;
     await sendClientThankYou({ name, phone });
   } catch (err) {

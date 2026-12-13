@@ -65,12 +65,16 @@ export async function submitConsultationRequest(
 
   let officeWhatsappSent = false;
   try {
-    const result = await notifyOfficeOfEnquiry({
-      name,
-      city,
-      phone,
-      caseDetails: `${practiceAreaLabel} — preferred date ${formattedDate}${notes ? `: ${notes}` : ""}`,
-    });
+    const summary = [
+      `Full name: ${name}`,
+      `Phone number: ${phone}`,
+      `Email address: ${email}`,
+      `City: ${city}`,
+      `Nature of matter: ${practiceAreaLabel}`,
+      `Preferred date: ${formattedDate}`,
+      `Additional notes: ${notes ? notes : "—"}`,
+    ].join("\n");
+    const result = await notifyOfficeOfEnquiry({ summary });
     officeWhatsappSent = result.sent;
     await sendClientThankYou({ name, phone });
   } catch (err) {

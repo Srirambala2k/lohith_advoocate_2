@@ -49,17 +49,14 @@ async function sendWhatsAppTemplate(to: string, templateName: string, bodyParams
 }
 
 interface OfficeEnquiryParams {
-  name: string;
-  city: string;
-  phone: string;
-  caseDetails: string;
+  summary: string;
 }
 
-export async function notifyOfficeOfEnquiry({ name, city, phone, caseDetails }: OfficeEnquiryParams) {
+export async function notifyOfficeOfEnquiry({ summary }: OfficeEnquiryParams) {
   return sendWhatsAppTemplate(
     normalizeIndianWhatsAppNumber(siteConfig.whatsappNotifyNumber),
     process.env.WHATSAPP_TEMPLATE_OFFICE_NOTIFY ?? "office_new_enquiry",
-    [name, city, phone, caseDetails]
+    [summary]
   );
 }
 

@@ -1,23 +1,14 @@
 import { MessageCircle, Phone, Scale } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { HeroBackgroundVideo } from "@/components/home/hero-background-video";
 import { siteConfig } from "@/lib/constants/site-config";
 import { cn } from "@/lib/utils";
 
 export function Hero() {
   return (
     <section className="relative overflow-hidden pt-36 pb-24 text-white md:pt-44 md:pb-32">
-      <video
-        aria-hidden
-        autoPlay
-        muted
-        loop
-        playsInline
-        poster="/images/madras-high-court.jpg"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-      >
-        <source src="/video/hero-background.mp4" type="video/mp4" />
-      </video>
+      <HeroBackgroundVideo />
       <div aria-hidden className="absolute inset-0 bg-navy-gradient opacity-15" />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy/80 via-navy/40 to-transparent" />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/30 via-transparent to-transparent" />

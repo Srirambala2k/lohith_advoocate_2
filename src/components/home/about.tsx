@@ -20,7 +20,7 @@ export function About() {
   return (
     <section
       id="about"
-      className="relative min-h-[100dvh] w-full overflow-hidden bg-navy"
+      className="relative w-full overflow-hidden bg-navy sm:min-h-[100dvh]"
     >
       {/* backdrop */}
       <div className="anim-fade-in absolute inset-0 bg-navy-gradient" />
@@ -34,44 +34,49 @@ export function About() {
         }}
       />
 
-      {/* floating tagline, behind the portrait — static, cascading opacity */}
-      <div
-        className="anim-fade-up absolute inset-x-0 top-[16vh] z-10 overflow-hidden sm:top-[20vh]"
-        style={{ animationDelay: "500ms" }}
-      >
-        <div className="anim-zoom-loop font-prata text-center leading-[0.95] text-white">
-          <p className="text-[4vh] sm:text-[7.5vh]">Be the</p>
-          <p className="text-[4vh] opacity-65 sm:text-[7.5vh]">voice for</p>
-          <p className="text-[4vh] opacity-40 sm:text-[7.5vh]">the voiceless</p>
-        </div>
-      </div>
-
-      {/* portrait cutout, layered above the marquee — on mobile it stays within
-          the marquee band so it doesn't collide with the stacked text below */}
-      <div
-        className="anim-rise-in pointer-events-none absolute bottom-[54%] left-1/2 z-20 aspect-[920/1576] h-[28%] w-auto -translate-x-1/2 sm:bottom-0 sm:h-[82%]"
-        style={{ animationDelay: "300ms" }}
-      >
-        <Image
-          src="/images/loh_profile_cutout.png"
-          alt={`${siteConfig.fullName}, advocate at the ${siteConfig.court}`}
-          fill
-          sizes="(min-width: 640px) 45vh, 55vh"
-          className="object-contain object-bottom"
-          priority
-        />
-      </div>
-
-      {/* eyebrow / section mark — offset below the fixed navbar */}
+      {/* eyebrow / section mark — normal flow on mobile, offset below the fixed navbar at sm+ */}
       <p
-        className="anim-fade-up absolute top-24 left-6 z-30 font-heading text-sm tracking-wide sm:top-36 sm:left-10"
+        className="anim-fade-up relative z-30 px-6 pt-24 font-heading text-sm tracking-wide sm:absolute sm:top-36 sm:left-10 sm:px-0 sm:pt-0"
         style={{ animationDelay: "800ms", color: CREAM }}
       >
         About the Advocate
       </p>
 
-      {/* content footer — extra bottom clearance keeps this clear of the fixed chat widget */}
-      <div className="absolute inset-x-0 bottom-0 z-30 flex flex-col gap-8 px-6 pb-24 sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:pb-28">
+      {/* tagline + portrait band — its own sized box on mobile so it can't collide
+          with the content footer below; becomes a no-op wrapper at sm+ so the
+          original full-bleed absolute composition takes over */}
+      <div className="relative z-10 mt-4 h-[46vh] min-h-[300px] w-full sm:contents">
+        {/* floating tagline, behind the portrait — static, cascading opacity */}
+        <div
+          className="anim-fade-up absolute inset-x-0 top-0 z-10 overflow-hidden sm:top-[20vh]"
+          style={{ animationDelay: "500ms" }}
+        >
+          <div className="anim-zoom-loop font-prata text-center leading-[0.95] text-white">
+            <p className="text-4xl sm:text-[7.5vh]">Be the</p>
+            <p className="text-4xl opacity-65 sm:text-[7.5vh]">voice for</p>
+            <p className="text-4xl opacity-40 sm:text-[7.5vh]">the voiceless</p>
+          </div>
+        </div>
+
+        {/* portrait cutout, layered above the marquee */}
+        <div
+          className="anim-rise-in pointer-events-none absolute bottom-0 left-1/2 z-20 aspect-[920/1576] h-[85%] w-auto -translate-x-1/2 sm:bottom-0 sm:h-[82%]"
+          style={{ animationDelay: "300ms" }}
+        >
+          <Image
+            src="/images/loh_profile_cutout.png"
+            alt={`${siteConfig.fullName}, advocate at the ${siteConfig.court}`}
+            fill
+            sizes="(min-width: 640px) 45vh, 55vh"
+            className="object-contain object-bottom"
+            priority
+          />
+        </div>
+      </div>
+
+      {/* content footer — normal flow below the band on mobile; pinned to the
+          bottom of the full-bleed section at sm+, clear of the fixed chat widget */}
+      <div className="relative z-30 mt-8 flex flex-col gap-8 px-6 pb-16 sm:absolute sm:inset-x-0 sm:bottom-0 sm:mt-0 sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:pb-28">
         <div
           className="anim-fade-up max-w-md"
           style={{ animationDelay: "1400ms" }}
