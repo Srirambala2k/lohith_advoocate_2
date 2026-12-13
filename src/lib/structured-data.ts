@@ -3,7 +3,8 @@ import { siteConfig } from "@/lib/constants/site-config";
 
 export const attorneyStructuredData = {
   "@context": "https://schema.org",
-  "@type": "Attorney",
+  "@type": ["Attorney", "LegalService"],
+  "@id": `${siteConfig.url}/#attorney`,
   name: siteConfig.fullName,
   image: `${siteConfig.url}/images/loh_profile.jpg`,
   url: siteConfig.url,
@@ -31,6 +32,7 @@ export const attorneyStructuredData = {
     })),
   ],
   knowsAbout: practiceAreas.map((area) => area.title),
+  sameAs: [siteConfig.instagramUrl, siteConfig.linkedinUrl],
   founder: {
     "@type": "Person",
     name: siteConfig.fullName,

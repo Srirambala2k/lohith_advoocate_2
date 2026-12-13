@@ -3,6 +3,7 @@ import Image from "next/image";
 import { MapPin, Phone, Mail } from "lucide-react";
 import { InstagramIcon, LinkedinIcon } from "@/components/shared/social-icons";
 import { siteConfig } from "@/lib/constants/site-config";
+import { locations } from "@/lib/constants/locations";
 
 const socialLinks = [
   { label: "Instagram", href: siteConfig.instagramUrl, icon: InstagramIcon },
@@ -15,6 +16,7 @@ const quickLinks = [
   { label: "Testimonials", href: "/#testimonials" },
   { label: "Contact", href: "/contact" },
   { label: "Book Consultation", href: "/book-consultation" },
+  { label: "Areas We Serve", href: "/lawyer-in" },
 ];
 
 export function Footer() {
@@ -110,6 +112,23 @@ export function Footer() {
               Get Directions
             </a>
           </div>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto max-w-6xl px-6 py-6">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-gold">
+            Advocate near you
+          </h3>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-white/70">
+            {locations.map((location) => (
+              <li key={location.slug}>
+                <Link href={`/lawyer-in/${location.slug}`} className="hover:text-white">
+                  Advocate in {location.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
