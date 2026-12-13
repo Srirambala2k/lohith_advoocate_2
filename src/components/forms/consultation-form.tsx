@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -62,7 +63,7 @@ export function ConsultationForm() {
       "Hello, I would like to book a consultation.",
       "",
       `*Full name:* ${values.name}`,
-      `*Phone number:* ${values.phone}`,
+      `*Phone number:* +91 ${values.phone}`,
       `*Email address:* ${values.email}`,
       `*City:* ${values.city}`,
       `*Nature of matter:* ${practiceAreaLabel}`,
@@ -110,7 +111,7 @@ export function ConsultationForm() {
               <FormItem>
                 <FormLabel>Phone number</FormLabel>
                 <FormControl>
-                  <Input type="tel" placeholder="+91 00000 00000" {...field} />
+                  <PhoneInput {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { PhoneInput } from "@/components/ui/phone-input";
 import {
   Form,
   FormControl,
@@ -26,6 +27,7 @@ import {
 } from "@/components/ui/select";
 import { contactFormSchema, type ContactFormValues } from "@/lib/validations/contact";
 import { practiceAreas } from "@/lib/constants/practice-areas";
+import { siteConfig } from "@/lib/constants/site-config";
 import { submitContactForm } from "@/app/contact/actions";
 
 export function ContactForm() {
@@ -43,21 +45,36 @@ export function ContactForm() {
     },
   });
 
-  async function onSubmit(values: ContactFormValues) {
+  function onSubmit(values: ContactFormValues) {
     setIsSubmitting(true);
-    try {
-      const result = await submitContactForm(values);
-      if (result.success) {
-        toast.success("Message sent — we'll be in touch shortly.");
-        form.reset();
-      } else {
-        toast.error(result.error ?? "Something went wrong. Please try again.");
-      }
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
+
+    const practiceAreaLabel =
+      practiceAreas.find((area) => area.slug === values.practiceArea)?.title ??
+      values.practiceArea;
+    const text = [
+      "Hello, I would like to get in touch regarding a legal matter.",
+      "",
+      `*Full name:* ${values.name}`,
+      `*Phone number:* +91 ${values.phone}`,
+      `*Email address:* ${values.email}`,
+      `*City:* ${values.city}`,
+      `*Nature of matter:* ${practiceAreaLabel}`,
+      `*Message:* ${values.message.trim()}`,
+    ].join("\n");
+    const whatsappUrl = `${siteConfig.whatsappHref}?text=${encodeURIComponent(text)}`;
+
+    // Open WhatsApp synchronously (still inside the click's user activation)
+    // so popup blockers don't stop it; fall back to same-tab navigation.
+    const win = window.open(whatsappUrl, "_blank");
+    if (win) win.opener = null;
+    else window.location.assign(whatsappUrl);
+
+    // Still record the enquiry (DB / email) when those are configured.
+    submitContactForm(values).catch(() => {});
+
+    toast.success("Opening WhatsApp — just tap send to share your message.");
+    form.reset();
+    setIsSubmitting(false);
   }
 
   return (
@@ -85,7 +102,7 @@ export function ContactForm() {
               <FormItem>
                 <FormLabel>Phone number</FormLabel>
                 <FormControl>
-                  <Input type="tel" placeholder="+91 00000 00000" {...field} />
+                  <PhoneInput {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

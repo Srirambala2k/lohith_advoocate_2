@@ -19,7 +19,8 @@ export async function submitContactForm(
     return { success: false, error: "Please check the form and try again." };
   }
 
-  const { name, city, email, phone, practiceArea, message } = parsed.data;
+  const { name, city, email, phone: mobile, practiceArea, message } = parsed.data;
+  const phone = `+91 ${mobile}`;
   const practiceAreaLabel =
     practiceAreas.find((area) => area.slug === practiceArea)?.title ?? practiceArea;
 

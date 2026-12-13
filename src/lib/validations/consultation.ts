@@ -8,8 +8,7 @@ export const consultationFormSchema = z.object({
   phone: z
     .string()
     .trim()
-    .min(10, "Enter a valid phone number")
-    .max(15, "Enter a valid phone number"),
+    .regex(/^\d{10}$/, "Enter your 10-digit mobile number"),
   practiceArea: z.enum(
     practiceAreas.map((area) => area.slug) as [string, ...string[]],
     { error: "Select the matter that best fits your case" }

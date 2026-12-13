@@ -1,166 +1,147 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { MessageCircle, X, Loader2, Send } from "lucide-react";
-import { toast } from "sonner";
+import { MessageCircle, X, Send, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { consultationFormSchema } from "@/lib/validations/consultation";
-import { submitConsultationRequest } from "@/app/book-consultation/actions";
+import { practiceAreas } from "@/lib/constants/practice-areas";
+import { siteConfig } from "@/lib/constants/site-config";
 
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
 }
 
-type ChatEvent =
-  | { type: "token"; value: string }
-  | { type: "tool_call"; name: string; arguments: Record<string, unknown> }
-  | { type: "done" }
-  | { type: "error"; message: string };
+type Step = "name" | "city" | "case" | "caseOther" | "phone" | "done";
 
-const INITIAL_MESSAGE: ChatMessage = {
-  role: "assistant",
-  content:
-    "Hi! I can help you book a consultation. What legal matter can we help you with, and which city are you in?",
+interface Answers {
+  name: string;
+  city: string;
+  caseType: string;
+  phone: string;
+}
+
+const OTHER_OPTION = "Other";
+
+const INITIAL_MESSAGES: ChatMessage[] = [
+  {
+    role: "assistant",
+    content: "Hi! I can help you book a consultation with " + siteConfig.name + ".",
+  },
+  { role: "assistant", content: "May I know your name?" },
+];
+
+const EMPTY_ANSWERS: Answers = { name: "", city: "", caseType: "", phone: "" };
+
+const PLACEHOLDERS: Record<Step, string> = {
+  name: "Your name",
+  city: "Your city",
+  case: "Choose an option above",
+  caseOther: "Describe your case",
+  phone: "10-digit mobile number",
+  done: "",
 };
+
+function buildWhatsAppUrl(answers: Answers) {
+  const text = [
+    "Hello, I would like to book a consultation.",
+    "",
+    `*Name:* ${answers.name}`,
+    `*City:* ${answers.city}`,
+    `*Case type:* ${answers.caseType}`,
+    `*Contact number:* +91 ${answers.phone}`,
+  ].join("\n");
+  return `${siteConfig.whatsappHref}?text=${encodeURIComponent(text)}`;
+}
+
+function openWhatsApp(url: string) {
+  // Called directly from the click/submit handler so popup blockers allow it.
+  const win = window.open(url, "_blank");
+  if (win) win.opener = null;
+  else window.location.assign(url);
+}
 
 export function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
+  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
+  const [step, setStep] = useState<Step>("name");
+  const [answers, setAnswers] = useState<Answers>(EMPTY_ANSWERS);
   const [input, setInput] = useState("");
-  const [isStreaming, setIsStreaming] = useState(false);
+  const [error, setError] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  function scrollToBottom() {
-    requestAnimationFrame(() => {
-      scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
-    });
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+    if (isOpen && step !== "case" && step !== "done") inputRef.current?.focus();
+  }, [messages, step, isOpen]);
+
+  function addExchange(userText: string, ...replies: string[]) {
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", content: userText },
+      ...replies.map((content) => ({ role: "assistant" as const, content })),
+    ]);
   }
 
-  async function handleToolCall(name: string, args: Record<string, unknown>) {
-    if (name !== "book_appointment") return;
-
-    const preferredDateStr = typeof args.preferredDate === "string" ? args.preferredDate : "";
-    const candidate = {
-      name: args.name,
-      city: args.city,
-      email: args.email,
-      phone: args.phone,
-      practiceArea: args.practiceArea,
-      preferredDate: preferredDateStr ? new Date(`${preferredDateStr}T00:00:00`) : undefined,
-      notes: typeof args.notes === "string" ? args.notes : undefined,
-    };
-
-    const parsed = consultationFormSchema.safeParse(candidate);
-    if (!parsed.success) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content:
-            "I still need a bit more information before I can book that — could you confirm your name, city, email, phone, and preferred date?",
-        },
-      ]);
+  function chooseCase(option: string) {
+    if (option === OTHER_OPTION) {
+      addExchange(OTHER_OPTION, "Please type a few words about your case.");
+      setStep("caseOther");
       return;
     }
-
-    try {
-      const result = await submitConsultationRequest(parsed.data);
-      if (result.success) {
-        setMessages((prev) => [
-          ...prev,
-          { role: "assistant", content: "You're all set — we've received your request and will confirm your consultation shortly." },
-        ]);
-        toast.success("Consultation request received.");
-      } else {
-        setMessages((prev) => [
-          ...prev,
-          { role: "assistant", content: result.error ?? "Something went wrong submitting your request." },
-        ]);
-        toast.error(result.error ?? "Something went wrong submitting your request.");
-      }
-    } catch {
-      toast.error("Something went wrong submitting your request.");
-    }
+    setAnswers((prev) => ({ ...prev, caseType: option }));
+    addExchange(option, "Thanks. What's the best contact number to reach you?");
+    setStep("phone");
   }
 
-  async function sendMessage() {
-    const trimmed = input.trim();
-    if (!trimmed || isStreaming) return;
+  function handleSubmit() {
+    const value = input.trim();
+    if (!value) return;
+    setError("");
 
-    const nextMessages: ChatMessage[] = [...messages, { role: "user", content: trimmed }];
-    setMessages(nextMessages);
+    if (step === "name") {
+      if (value.length < 2) return setError("Please enter your name.");
+      setAnswers((prev) => ({ ...prev, name: value }));
+      addExchange(value, `Nice to meet you, ${value}! Which city are you in?`);
+      setStep("city");
+    } else if (step === "city") {
+      if (value.length < 2) return setError("Please enter your city.");
+      setAnswers((prev) => ({ ...prev, city: value }));
+      addExchange(value, "What kind of case do you need help with?");
+      setStep("case");
+    } else if (step === "caseOther") {
+      if (value.length < 3) return setError("Please describe your case briefly.");
+      setAnswers((prev) => ({ ...prev, caseType: value }));
+      addExchange(value, "Thanks. What's the best contact number to reach you?");
+      setStep("phone");
+    } else if (step === "phone") {
+      if (!/^\d{10}$/.test(value)) {
+        return setError("Please enter your 10-digit mobile number.");
+      }
+      const final = { ...answers, phone: value };
+      setAnswers(final);
+      addExchange(
+        `+91 ${value}`,
+        "Opening WhatsApp with your details — just tap send there and we'll get back to you shortly."
+      );
+      setStep("done");
+      openWhatsApp(buildWhatsAppUrl(final));
+    }
     setInput("");
-    setIsStreaming(true);
-    scrollToBottom();
-
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages }),
-      });
-
-      if (!response.body) throw new Error("No response body");
-
-      let assistantContent = "";
-      setMessages((prev) => [...prev, { role: "assistant", content: "" }]);
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          const event: ChatEvent = JSON.parse(line);
-
-          if (event.type === "token") {
-            assistantContent += event.value;
-            setMessages((prev) => {
-              const updated = [...prev];
-              updated[updated.length - 1] = { role: "assistant", content: assistantContent };
-              return updated;
-            });
-            scrollToBottom();
-          } else if (event.type === "tool_call") {
-            await handleToolCall(event.name, event.arguments);
-            scrollToBottom();
-          } else if (event.type === "error") {
-            setMessages((prev) => {
-              const updated = [...prev];
-              updated[updated.length - 1] = { role: "assistant", content: event.message };
-              return updated;
-            });
-            toast.error(event.message);
-          }
-        }
-      }
-
-      // A tool call with no preceding text leaves an empty placeholder bubble
-      // (handleToolCall appends its own confirmation message after it) — drop it.
-      setMessages((prev) => prev.filter((message) => message.content !== ""));
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: "Something went wrong. Please try again in a moment." },
-      ]);
-      toast.error("Something went wrong. Please try again in a moment.");
-    } finally {
-      setIsStreaming(false);
-      scrollToBottom();
-    }
   }
+
+  function restart() {
+    setMessages(INITIAL_MESSAGES);
+    setAnswers(EMPTY_ANSWERS);
+    setStep("name");
+    setInput("");
+    setError("");
+  }
+
+  const inputDisabled = step === "case" || step === "done";
 
   return (
     <>
@@ -171,11 +152,19 @@ export function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-24 right-6 z-50 flex h-[28rem] w-[22rem] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10"
+            className="fixed bottom-24 right-6 z-50 flex h-[30rem] w-[22rem] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10"
           >
             <div className="flex items-center gap-2 border-b border-border bg-navy-gradient px-4 py-3 text-white">
               <MessageCircle className="size-4 text-gold" aria-hidden />
               <span className="text-sm font-semibold">Book a Consultation</span>
+              <button
+                type="button"
+                onClick={restart}
+                className="ml-auto rounded p-1 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                aria-label="Start over"
+              >
+                <RotateCcw className="size-3.5" />
+              </button>
             </div>
 
             <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -192,34 +181,92 @@ export function ChatWidget() {
                         : "bg-muted text-foreground"
                     )}
                   >
-                    {message.content || (
-                      <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                    )}
+                    {message.content}
                   </div>
                 </div>
               ))}
+
+              {step === "case" && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {[...practiceAreas.map((area) => area.title), OTHER_OPTION].map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => chooseCase(option)}
+                      className="rounded-full border border-primary/40 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {step === "done" && (
+                <div className="flex flex-col items-start gap-2 pt-1">
+                  <Button
+                    variant="gold"
+                    size="sm"
+                    onClick={() => openWhatsApp(buildWhatsAppUrl(answers))}
+                  >
+                    <MessageCircle className="size-3.5" aria-hidden />
+                    Open WhatsApp again
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={restart}
+                    className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+                  >
+                    Start a new enquiry
+                  </button>
+                </div>
+              )}
             </div>
+
+            {error && <p className="px-4 pb-1 text-xs text-destructive">{error}</p>}
 
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                sendMessage();
+                handleSubmit();
               }}
               className="flex items-center gap-2 border-t border-border p-3"
             >
-              <Input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Type a message..."
-                disabled={isStreaming}
-                className="flex-1"
-              />
-              <Button type="submit" size="icon" variant="gold" disabled={isStreaming || !input.trim()}>
-                {isStreaming ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                ) : (
-                  <Send className="size-4" aria-hidden />
+              <div className="relative flex-1">
+                {step === "phone" && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-y-0 left-0 flex items-center border-r border-input pr-2 pl-2.5 text-base text-muted-foreground md:text-sm"
+                  >
+                    +91
+                  </span>
                 )}
+                <Input
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => {
+                    const next =
+                      step === "phone"
+                        ? e.target.value.replace(/\D/g, "").slice(0, 10)
+                        : e.target.value;
+                    setInput(next);
+                    if (error) setError("");
+                  }}
+                  type={step === "phone" ? "tel" : "text"}
+                  inputMode={step === "phone" ? "numeric" : undefined}
+                  maxLength={step === "phone" ? 10 : undefined}
+                  placeholder={PLACEHOLDERS[step]}
+                  disabled={inputDisabled}
+                  className={cn(step === "phone" && "pl-12")}
+                />
+              </div>
+              <Button
+                type="submit"
+                size="icon"
+                variant="gold"
+                disabled={inputDisabled || !input.trim()}
+                aria-label="Send"
+              >
+                <Send className="size-4" aria-hidden />
               </Button>
             </form>
           </motion.div>
